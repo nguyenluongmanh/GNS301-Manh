@@ -1519,6 +1519,8 @@ MonoBehaviour:
   floorTilemap: {fileID: 1079117513}
   wallTilemap: {fileID: 898646228}
   moveSpeed: 5
+  bombPrefab: {fileID: 3355373615115518795, guid: 15dcc594d3fcba948938a6d7002e64fc, type: 3}
+  bombCooldown: 2
 --- !u!1 &1079117510
 GameObject:
   m_ObjectHideFlags: 0
@@ -4435,7 +4437,7 @@ MonoBehaviour:
   destructibleCratePrefab: {fileID: 5129181268072017838, guid: aa952878784411743bbd8fb848cee481, type: 3}
   useStreetGrid: 0
   streetSpacing: 4
-  indestructibleWallChance: 0.15
+  indestructibleWallChance: 0.2
   destructibleCrateChance: 0.3
   spawnCenterBlock: 1
   centerBlockSize: 3

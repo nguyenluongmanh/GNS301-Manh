@@ -14,6 +14,15 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Tốc độ di chuyển giữa các ô.")]
     public float moveSpeed = 5f;
 
+    [Header("Bomb Settings")]
+    [Tooltip("Prefab quả bom.")]
+    public GameObject bombPrefab;
+
+    [Tooltip("Thời gian chờ giữa 2 lần đặt bom (giây).")]
+    public float bombCooldown = 3f;
+
+    private float nextBombTime = 0f;
+
     private Animator animator;
     private bool isMoving = false;
     private Vector2 moveInput;
@@ -35,6 +44,12 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // 0. Đặt bom bằng phím Space
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            TryPlaceBomb();
+        }
+
         if (isMoving) return;
 
         // 1. Nhận đầu vào di chuyển từ người chơi (WASD hoặc Phím mũi tên)
@@ -125,5 +140,35 @@ public class PlayerController : MonoBehaviour
         if (floorTilemap == null) return;
         Vector3Int cellPos = floorTilemap.WorldToCell(transform.position);
         transform.position = floorTilemap.CellToWorld(cellPos) + floorTilemap.tileAnchor;
+    }
+
+    // Thực hiện đặt bom tại ô Grid hiện tại của Player
+    void TryPlaceBomb()
+    {
+        // Kiểm tra xem đã qua thời gian hồi chiêu (cooldown) chưa
+        if (Time.time < nextBombTime)
+        {
+            return; // Chưa đủ thời gian chờ, không cho đặt
+        }
+
+        if (bombPrefab == null || floorTilemap == null) return;
+
+        // Xác định ô Grid hiện tại của Player
+        Vector3Int cellPos = floorTilemap.WorldToCell(transform.position);
+        Vector3 bombSpawnPos = floorTilemap.CellToWorld(cellPos) + floorTilemap.tileAnchor;
+
+        // Kiểm tra xem đã có quả bom nào ở ô này chưa (dùng OverlapCircle tìm vật thể mang Tag "Bomb")
+        Collider2D hit = Physics2D.OverlapCircle(bombSpawnPos, 0.2f);
+        if (hit != null && hit.gameObject.CompareTag("Bomb"))
+        {
+            // Đã có bom, không cho đặt chồng lên
+            return;
+        }
+
+        // Tạo quả bom tại tâm ô lưới
+        Instantiate(bombPrefab, bombSpawnPos, Quaternion.identity);
+
+        // Đặt thời gian hồi chiêu tiếp theo
+        nextBombTime = Time.time + bombCooldown;
     }
 }
