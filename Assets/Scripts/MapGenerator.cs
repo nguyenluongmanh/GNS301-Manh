@@ -302,9 +302,8 @@ public class MapGenerator : MonoBehaviour
     // Chỉ kiểm tra góc dưới-trái (dùng để tối ưu hóa vòng lặp quét 1/4 tường cứng)
     bool IsNearBottomLeftCorner(int x, int y)
     {
-        if (x == minWalkX && y == minWalkY) return true;
-        if (x == minWalkX + 1 && y == minWalkY) return true;
-        if (x == minWalkX && y == minWalkY + 1) return true;
+        // Bảo vệ vùng 6 ô ở góc dưới-trái (khoảng cách Manhattan <= 2) để người chơi không bao giờ bị kẹt bởi tường cứng
+        if (Mathf.Abs(x - minWalkX) + Mathf.Abs(y - minWalkY) <= 2) return true;
         return false;
     }
 

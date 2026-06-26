@@ -20,8 +20,22 @@ public class Bomb : MonoBehaviour
     [Tooltip("Prefab tia lửa ở điểm cuối.")]
     public GameObject endExplosionPrefab;
 
+    private PlayerController owner;
     private Tilemap floorTilemap;
     private Tilemap wallTilemap;
+
+    public void SetOwner(PlayerController player)
+    {
+        owner = player;
+    }
+
+    void OnDestroy()
+    {
+        if (owner != null)
+        {
+            owner.OnBombExploded();
+        }
+    }
 
     void Start()
     {
@@ -78,8 +92,16 @@ public class Bomb : MonoBehaviour
                         // Sinh lửa điểm cuối tại ô của hòm gỗ (hướng về phía hòm)
                         InstantiateExplosion(endExplosionPrefab, targetWorldPos, dir, true);
                         
-                        // Phá hủy hòm gỗ
-                        Destroy(hit.gameObject);
+                        // Phá hủy hòm gỗ bằng script DestructibleCrate để xử lý cơ chế rơi vật phẩm
+                        DestructibleCrate crate = hit.gameObject.GetComponent<DestructibleCrate>();
+                        if (crate != null)
+                        {
+                            crate.DestroyCrate();
+                        }
+                        else
+                        {
+                            Destroy(hit.gameObject);
+                        }
                         
                         // Hòm gỗ chặn vụ nổ nổ tiếp ra phía sau -> dừng hướng nổ này
                         break;

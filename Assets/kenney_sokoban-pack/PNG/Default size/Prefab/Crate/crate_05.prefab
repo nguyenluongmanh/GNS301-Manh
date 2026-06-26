@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7829942297150693559}
   - component: {fileID: 7132873513965987077}
   - component: {fileID: 7798785169333785710}
+  - component: {fileID: -4597235868196498903}
   m_Layer: 0
   m_Name: crate_05
   m_TagString: Crate
@@ -138,3 +139,20 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &-4597235868196498903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5129181268072017838}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50f59ba8e169c154696f55cff51086b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleCrate
+  dropChance: 0.36
+  itemsToDrop:
+  - {fileID: 6657121789110094635, guid: 32707e33c05138d498a6ddda7c29728f, type: 3}
+  - {fileID: 1722844306286541931, guid: ff0422d3fc9b90d41a465b6d703d2c53, type: 3}
+  - {fileID: 4889036097652614191, guid: 8aff485a474a19e44848ccb2ed16c880, type: 3}

@@ -18,10 +18,22 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Prefab quả bom.")]
     public GameObject bombPrefab;
 
-    [Tooltip("Thời gian chờ giữa 2 lần đặt bom (giây).")]
-    public float bombCooldown = 3f;
+    [Tooltip("Thời gian chờ tối thiểu giữa 2 lần đặt bom liên tiếp (giây).")]
+    public float bombPlacementDelay = 0.05f;
 
+    [Tooltip("Số lượng quả bom tối đa có thể đặt đồng thời.")]
+    public int maxActiveBombs = 1;
+
+    [Tooltip("Tầm nổ hiện tại của bom.")]
+    public int currentExplosionRange = 2;
+
+    private int activeBombCount = 0;
     private float nextBombTime = 0f;
+
+    // Quản lý trạng thái tăng tốc (Speed Buff)
+    private float originalMoveSpeed;
+    private float speedBuffEndTime = 0f;
+    private bool isSpeedBuffActive = false;
 
     private Animator animator;
     private bool isMoving = false;
@@ -34,6 +46,9 @@ public class PlayerController : MonoBehaviour
         // Đảm bảo vị trí ban đầu của Player được căn chỉnh chính xác vào tâm của ô Grid
         SnapToGridCenter();
 
+        // Lưu tốc độ di chuyển ban đầu
+        originalMoveSpeed = moveSpeed;
+
         if (floorTilemap == null || wallTilemap == null)
         {
             // Tự động tìm kiếm Tilemap trong Scene nếu chưa được kéo vào
@@ -44,6 +59,14 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Kiểm tra hết hạn thời gian tăng tốc
+        if (isSpeedBuffActive && Time.time >= speedBuffEndTime)
+        {
+            moveSpeed = originalMoveSpeed;
+            isSpeedBuffActive = false;
+            Debug.Log("[SPEED BUFF] Hết thời gian tăng tốc, trở về tốc độ bình thường.");
+        }
+
         // 0. Đặt bom bằng phím Space
         if (Input.GetKeyDown(KeyCode.Space))
         {
@@ -145,10 +168,16 @@ public class PlayerController : MonoBehaviour
     // Thực hiện đặt bom tại ô Grid hiện tại của Player
     void TryPlaceBomb()
     {
-        // Kiểm tra xem đã qua thời gian hồi chiêu (cooldown) chưa
+        // 1. Kiểm tra giới hạn số bom đặt đồng thời
+        if (activeBombCount >= maxActiveBombs)
+        {
+            return; // Đã đặt hết số bom cho phép, đợi bom nổ bớt
+        }
+
+        // 2. Kiểm tra thời gian giãn cách tối thiểu giữa 2 lần đặt bom
         if (Time.time < nextBombTime)
         {
-            return; // Chưa đủ thời gian chờ, không cho đặt
+            return; // Tránh đặt bom quá nhanh trong cùng một thời điểm
         }
 
         if (bombPrefab == null || floorTilemap == null) return;
@@ -166,9 +195,48 @@ public class PlayerController : MonoBehaviour
         }
 
         // Tạo quả bom tại tâm ô lưới
-        Instantiate(bombPrefab, bombSpawnPos, Quaternion.identity);
+        GameObject bombObj = Instantiate(bombPrefab, bombSpawnPos, Quaternion.identity);
+        Bomb bombScript = bombObj.GetComponent<Bomb>();
+        if (bombScript != null)
+        {
+            bombScript.SetOwner(this);
+            bombScript.explosionRange = currentExplosionRange;
+        }
 
-        // Đặt thời gian hồi chiêu tiếp theo
-        nextBombTime = Time.time + bombCooldown;
+        // Cập nhật số lượng bom hoạt động và thời gian giãn cách tiếp theo
+        activeBombCount++;
+        nextBombTime = Time.time + bombPlacementDelay;
+    }
+
+    // Giảm số lượng bom đang hoạt động khi một quả bom phát nổ
+    public void OnBombExploded()
+    {
+        activeBombCount = Mathf.Max(0, activeBombCount - 1);
+    }
+
+    // Kích hoạt buff tăng tốc
+    public void ActivateSpeedBuff(float duration, float multiplier)
+    {
+        if (!isSpeedBuffActive)
+        {
+            originalMoveSpeed = moveSpeed;
+            moveSpeed = originalMoveSpeed * multiplier;
+            isSpeedBuffActive = true;
+        }
+        
+        // Làm mới thời gian hết hạn buff
+        speedBuffEndTime = Time.time + duration;
+    }
+
+    // Tăng giới hạn số bom đặt đồng thời (+1)
+    public void IncreaseMaxBombs(int amount)
+    {
+        maxActiveBombs += amount;
+    }
+
+    // Tăng tầm nổ của bom (+1)
+    public void IncreaseExplosionRange(int amount)
+    {
+        currentExplosionRange += amount;
     }
 }
